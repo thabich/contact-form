@@ -1,0 +1,23 @@
+version: "3.9"
+services:
+  web:
+    build: .
+    container_name: apache_flask_hugo
+    volumes:
+      - ./app:/var/www/contact/app  # Flask App
+      - ../website/public:/var/www/site      # Hugo public
+    ports:
+      - "8000:80"
+    environment:
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025  # MailHog SMTP Port
+      HCAPTCHA_SECRET_KEY: "0x0000000000000000000000000000000000000000"
+    depends_on:
+      - mailhog
+
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog
+    ports:
+      - "1025:1025"  # SMTP Port
+      - "8025:8025"  # Web UI
