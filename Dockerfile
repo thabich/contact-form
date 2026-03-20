@@ -23,17 +23,19 @@ RUN python3 -m venv /var/www/contact/venv
 ENV VIRTUAL_ENV=/var/www/contact/venv
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
-# Kopiere Flask App (inkl. requirements.txt) ins Container-Venv
-COPY app/ /var/www/contact/app
 COPY requirements.txt /var/www/contact/requirements.txt
 # Installiere Abhängigkeiten
 RUN pip install --upgrade pip
-RUN if [ -f /var/www/contact/requirements.txt ]; then pip install -r /var/www/contact/requirements.txt; fi
+RUN if [ -f /var/www/contact/requirements.txt ]; then pip install -r /var/www/contact/requirements.txt; fi &&\
+    mkdir  /var/www/contact/logs && chown www-data:www-data  /var/www/contact/logs &&\
+    rm -f /etc/apache2/mods-enabled/alias.conf
 
 # Apache Config
 COPY apache_contact.conf /etc/apache2/sites-available/000-default.conf
 COPY wsgi.py /var/www/contact/
-RUN chmod +x /var/www/contact/ && chown -R www-data:www-data /var/www/
+
+COPY app/ /var/www/contact/app
+RUN pybabel compile -d contact/app/translations
 # Ports
 EXPOSE 80
 
